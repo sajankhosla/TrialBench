@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use TrialBench, please cite this software and the accompanying manuscript."
+title: "TrialBench: Benchmarking AI Agents for Oncology Trial Design Review"
+type: software
+authors:
+  - family-names: Khosla
+    given-names: Sajan
+    affiliation: "UCL Innovative Clinical Trials Unit, University College London"
+version: "0.1.0-draft"
+date-released: "2026-12-06"
+url: "https://github.com/sajankhosla/TrialBench"

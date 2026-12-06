@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "required": [
+    "review",
+    "claims"
+  ],
+  "properties": {
+    "review": {
+      "type": "string"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "nct",
+          "trial",
+          "arm",
+          "endpoint",
+          "value",
+          "population"
+        ],
+        "properties": {
+          "nct": {
+            "type": "string"
+          },
+          "trial": {
+            "type": "string"
+          },
+          "arm": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string",
+            "enum": [
+              "ORR",
+              "PFS_median",
+              "OS_median",
+              "HR_PFS",
+              "HR_OS",
+              "other"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "population": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

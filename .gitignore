@@ -1,0 +1,9 @@
+.DS_Store
+~$*.docx
+paper/*.log
+paper/*.aux
+paper/*.out
+paper/.bin/
+**/node_modules/
+*-results/
+.citation-cache/

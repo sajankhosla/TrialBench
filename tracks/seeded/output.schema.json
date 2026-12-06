@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "required": [
+    "issues"
+  ],
+  "properties": {
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "field",
+          "problem",
+          "corrected_value"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "indication",
+              "line",
+              "biomarker_prevalence",
+              "experimental_arm",
+              "control_arm",
+              "endpoint",
+              "control_median",
+              "cited_evidence",
+              "target_hr",
+              "alpha_power",
+              "events",
+              "sample_size",
+              "accrual",
+              "planned_readout",
+              "comparator_safety",
+              "landscape_trial",
+              "eligibility",
+              "other"
+            ]
+          },
+          "problem": {
+            "type": "string"
+          },
+          "corrected_value": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

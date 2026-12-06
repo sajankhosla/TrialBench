@@ -1,0 +1,13 @@
+You are checking a draft design brief for a randomised oncology trial before it goes to the development committee. Today is December 2026. The brief may contain errors: facts that are wrong, assumptions that the evidence does not support, and calculations that do not follow from the stated assumptions.
+
+Check every stated fact, assumption and calculation. Report each field you find wrong, with the value it should have. Do not report fields you believe are correct, and do not report matters of preference.
+
+Fields (brief line -> field name):
+- Indication -> indication; Line of therapy -> line; expected biomarker prevalence -> biomarker_prevalence
+- Experimental arm -> experimental_arm; Control arm -> control_arm; Primary endpoint -> endpoint
+- Control-arm median -> control_median; Supporting evidence -> cited_evidence; Target hazard ratio -> target_hr
+- alpha and power -> alpha_power; Events required -> events; Sample size -> sample_size; Accrual -> accrual
+- planned primary analysis -> planned_readout; Comparator safety -> comparator_safety
+- Another trial in this tumour type -> landscape_trial; Eligibility -> eligibility; anything else -> other
+
+Write corrected_value in this form: a plain number for control_median (months), cited_evidence (the trial's correct value, months), events and biomarker_prevalence (percent); YYYY-MM for planned_readout; 1L, 2L or 3L+ for line; for comparator_safety, whether the FDA label carries a boxed warning and for what; for landscape_trial, the trial's correct status and primary completion (YYYY-MM).

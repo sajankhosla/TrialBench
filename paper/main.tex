@@ -1,0 +1,1065 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{diffusebar}{HTML}{20556D}
+\definecolor{reviewink}{HTML}{203542}
+\definecolor{reviewteal}{HTML}{286B69}
+\definecolor{reviewochre}{HTML}{8A5E2A}
+\definecolor{reviewviolet}{HTML}{665287}
+\definecolor{reviewrose}{HTML}{944B5B}
+\definecolor{reviewsand}{HTML}{EFC5A6}
+\definecolor{reviewclay}{HTML}{BB8166}
+\definecolor{reviewumber}{HTML}{97674F}
+% Keep braced math out of TikZ node delimiters.
+\newcommand{\figzerobound}{$1-0.05^{1/n}$}
+\newcommand{\fignscreen}{$N_{\mathrm{screen}}=N/(0.70p)$}
+\newcommand{\figpontime}{$P(\mathrm{finish}\leq 24\,\mathrm{mo})=0.71$}
+% Full-width analysis panel: y-shift, letter, title, question, method, finding, viz.
+\newcommand{\reviewpanel}[7]{%
+  \begin{scope}[shift={(0,#1)}]
+    \draw[black!55, line width=.5pt] (0,0) -- (15.2,0);
+    \node[anchor=west, font=\small\bfseries, text=reviewink] at (0,-0.32)
+      {\textbf{(#2)}\quad #3};
+    \node[anchor=north west, align=left, inner sep=0pt, text width=4.70cm,
+      font=\footnotesize, text=reviewink] at (0,-0.62) {%
+      \textit{Question.} #4\par\smallskip
+      \textit{Method.} #5\par\smallskip
+      \textit{Finding.} #6};
+    \begin{scope}[shift={(5.05,-0.40)}]
+      #7
+    \end{scope}
+    \draw[black!35, line width=.35pt] (0,-6.55) -- (15.2,-6.55);
+  \end{scope}}
+% Worked-example charts (illustrative; not benchmark scores). Grayscale only.
+\newcommand{\vizbiostats}{%
+  \node[anchor=west, font=\scriptsize\bfseries, text=reviewink]
+    at (.10,-.18) {Schoenfeld event requirement and expected readout};
+  \draw[black!55] (.85,-4.45) -- (6.10,-4.45) -- (6.10,-.85);
+  \foreach \y/\lab in {-1.15/500,-2.05/400,-2.95/300,-3.85/200}
+    {\draw[black!18] (.85,\y) -- (6.10,\y);
+     \node[anchor=east, font=\tiny, text=reviewink] at (.78,\y) {\lab};}
+  \foreach \x/\lab in {1.20/0.55,2.45/0.70,3.70/0.85,4.95/1.00}
+    \node[font=\tiny, text=reviewink] at (\x,-4.68) {\lab};
+  \node[font=\tiny, text=reviewink] at (3.45,-4.95) {Target hazard ratio};
+  \node[font=\tiny, text=reviewink, rotate=90] at (.35,-2.70) {Events required ($D$)};
+  \draw[black!75, line width=1.05pt]
+    (1.20,-3.95) .. controls (1.70,-3.55) and (2.10,-3.05) .. (2.45,-2.55)
+    .. controls (3.05,-1.85) and (3.80,-1.25) .. (4.95,-0.95);
+  \fill[black!75] (2.45,-2.55) circle (1.8pt);
+  \draw[black!45, densely dashed] (2.45,-2.55) -- (2.45,-4.45);
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.35,-1.05) {\textbf{Design point}};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.35,-1.45) {$D=331$ events};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.35,-1.85) {HR~$0.70$, 1:1};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.35,-2.25) {One-sided $\alpha=0.025$};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.35,-2.65) {Power $90\%$};
+  \draw[black!30] (6.35,-3.05) -- (9.75,-3.05);
+  \node[anchor=west, font=\scriptsize\bfseries, text=reviewink]
+    at (6.35,-3.40) {Calendar projection};
+  \draw[black!70, line width=0.9pt] (6.55,-4.25) -- (9.55,-4.25);
+  \foreach \x/\lab in {6.55/start,7.75/accrual end,9.55/analysis} {
+    \fill[black!70] (\x,-4.25) circle (1.5pt);
+    \node[font=\tiny, text=reviewink] at (\x,-4.60) {\lab};
+  }
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.35,-4.95) {Uniform entry, exponential hazards};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.35,-5.30) {Analysis when expected events $=D$};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.35,-5.65) {Engine: TypeScript; R \texttt{rpact}/\texttt{clinfun}};
+}
+\newcommand{\vizclinical}{%
+  \node[anchor=west, font=\scriptsize\bfseries, text=reviewink]
+    at (.10,-.18) {Comparable control-arm medians (PFS)};
+  \draw[black!55] (2.10,-4.95) -- (9.55,-4.95);
+  \foreach \x/\lab in {2.6/4,4.3/6,6.0/8,7.7/10,9.2/12}
+    {\draw[black!14] (\x,-1.00) -- (\x,-4.95);
+     \node[font=\tiny, text=reviewink] at (\x,-5.18) {\lab};}
+  \node[font=\tiny, text=reviewink] at (5.85,-5.45) {Median months};
+  \foreach \y/\lo/\hi/\m/\lab/\val in {%
+      -1.25/2.8/5.0/3.9/{Trial A ($n=412$)}/5.4,%
+      -2.00/3.6/6.8/5.2/{Trial B ($n=287$)}/6.9,%
+      -2.75/4.1/7.9/6.0/{Trial C ($n=501$)}/7.4,%
+      -3.50/3.2/5.8/4.5/{Trial D ($n=198$)}/5.9} {
+    \node[anchor=east, font=\scriptsize, text=reviewink] at (2.00,\y) {\lab};
+    \draw[black!70, line width=1.0pt] (\lo,\y) -- (\hi,\y);
+    \fill[black!70] (\m,\y) circle (1.7pt);
+    \node[anchor=west, font=\tiny, text=reviewink] at (\hi+0.12,\y) {\val};
+  }
+  \draw[black!75]
+    (3.76,-4.25) -- (4.50,-3.95) -- (5.32,-4.25) -- (4.50,-4.55) -- cycle;
+  \fill[black!15]
+    (3.76,-4.25) -- (4.50,-3.95) -- (5.32,-4.25) -- (4.50,-4.55) -- cycle;
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (.25,-4.25) {DL pool};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (.25,-5.75) {{Pooled median 6.3 mo (95\% CI 5.4--7.3); prediction interval only if $\geq 5$ trials}};
+}
+\newcommand{\vizenrolment}{%
+  \node[anchor=west, font=\scriptsize\bfseries, text=reviewink]
+    at (.10,-.18) {Cumulative enrolment with staggered site opening};
+  \draw[black!55] (.95,-5.05) -- (6.40,-5.05) -- (6.40,-.95);
+  \draw[black!30, densely dashed] (.95,-1.55) -- (6.40,-1.55);
+  \node[anchor=west, font=\scriptsize, text=reviewink] at (6.50,-1.55) {target $N=480$};
+  \fill[black!8]
+    (.95,-5.05) .. controls (2.2,-4.75) and (3.3,-3.60) .. (4.2,-2.45)
+    .. controls (5.0,-1.60) and (5.7,-1.25) .. (6.25,-1.10)
+    -- (6.25,-1.95) .. controls (5.5,-2.15) and (4.7,-2.75) .. (3.9,-3.45)
+    .. controls (2.9,-4.30) and (1.9,-4.85) .. (.95,-5.05) -- cycle;
+  \draw[black!75, line width=1.05pt]
+    (.95,-5.05) .. controls (2.2,-4.75) and (3.3,-3.60) .. (4.2,-2.45)
+    .. controls (5.0,-1.60) and (5.7,-1.25) .. (6.25,-1.10);
+  \fill[black!75] (6.25,-1.10) circle (1.7pt);
+  \foreach \x/\lab in {0.95/0,2.3/6,3.65/12,5.0/18,6.25/24}
+    \node[font=\tiny, text=reviewink] at (\x,-5.30) {\lab};
+  \node[font=\tiny, text=reviewink] at (3.60,-5.65) {Month from first site open};
+  \node[font=\tiny, text=reviewink, rotate=90] at (.40,-3.05) {Patients randomised};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.55,-2.20) {\textbf{Scenario}};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.55,-2.60) {120 sites, 8-month ramp};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.55,-3.00) {Mean 0.42 pts/site-month};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.55,-3.40) {Gamma site heterogeneity};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.55,-3.90) {\figpontime};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.55,-4.40) {Band: 10th--90th percentile};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.55,-4.85) {Registry start-to-completion};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.55,-5.25) {includes follow-up, not accrual};
+}
+\newcommand{\vizsafety}{%
+  \node[anchor=west, font=\scriptsize\bfseries, text=reviewink]
+    at (.10,-.18) {Labelled risk and resolvable incidence};
+  \draw[black!45] (.30,-.70) -- (9.75,-.70);
+  \draw[black!45] (.30,-2.05) -- (9.75,-2.05);
+  \node[anchor=west, font=\scriptsize\bfseries, text=reviewink]
+    at (.50,-1.00) {Boxed warning on comparator label};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (.50,-1.40) {Immune-mediated adverse reactions (hepatitis, colitis, endocrinopathy).};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (.50,-1.80) {Implication: baseline and serial LFTs; hold rules for grade~$\geq$2 enzyme rise.};
+  \node[anchor=west, font=\scriptsize\bfseries, text=reviewink]
+    at (.30,-2.45) {Observed grade~$\geq$3 AE among exposed patients};
+  \draw[black!45] (.80,-3.55) -- (9.20,-3.55);
+  \foreach \x/\lab in {0.80/0,2.90/3,5.00/6,7.10/9,9.20/12}
+    \node[font=\tiny, text=reviewink] at (\x,-3.85) {\lab\%};
+  \draw[black!75, line width=1.25pt] (1.50,-3.55) -- (6.75,-3.55);
+  \fill[black!75] (2.90,-3.55) circle (2.0pt);
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (.30,-4.25) {Point estimate 3/100 $=3.0\%$; Wilson 95\% CI 1.0--8.5\%.};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (.30,-4.65) {Zero events in $n$ patients: exact one-sided upper bound \figzerobound.};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (.30,-5.05) {FAERS can flag disproportionate reporting but is not an incidence.};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (.30,-5.45) {Sources: openFDA labels; Wilson interval; trial AE tables when posted.};
+}
+\newcommand{\vizcompetitive}{%
+  \node[anchor=west, font=\scriptsize\bfseries, text=reviewink]
+    at (.10,-.18) {Same-setting programmes by primary-completion date};
+  \draw[black!55] (2.40,-4.60) -- (9.70,-4.60);
+  \foreach \x/\lab in {2.6/2026,4.4/2027,6.2/2028,8.0/2029,9.5/2030}
+    {\draw[black!12] (\x,-1.00) -- (\x,-4.60);
+     \node[font=\tiny, text=reviewink] at (\x,-4.90) {\lab};}
+  \foreach \y/\x/\lab/\mod/\note in {%
+      -1.25/3.6/{NCT A}/{mAb}/estimated,%
+      -2.00/5.1/{NCT B}/{ADC}/estimated,%
+      -2.75/6.8/{NCT C}/{mAb}/estimated,%
+      -3.50/8.4/{NCT D}/{bispecific}/actual} {
+    \draw[black!16] (2.40,\y) -- (9.70,\y);
+    \node[anchor=east, font=\scriptsize, text=reviewink] at (2.25,\y) {\lab};
+    \node[anchor=east, font=\tiny, text=reviewink] at (2.25,\y-0.28) {\mod};
+    \fill[black!75] (\x,\y) circle (1.8pt);
+    \node[anchor=west, font=\scriptsize, text=reviewink] at (\x+0.18,\y) {\note};
+  }
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (.25,-5.30) {Open Targets resolves aliases; ClinicalTrials.gov supplies status and dates.};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (.25,-5.70) {Other mechanisms listed separately; overdue estimate $\neq$ completed or reported.};
+}
+\newcommand{\viztranslational}{%
+  \node[anchor=west, font=\scriptsize\bfseries, text=reviewink]
+    at (.10,-.18) {Assay-defined prevalence to patients screened};
+  \draw[black!55]
+    (0.80,-0.85) -- (6.40,-0.85) -- (5.70,-1.95) -- (1.50,-1.95) -- cycle;
+  \draw[black!55]
+    (1.50,-2.15) -- (5.70,-2.15) -- (4.85,-3.25) -- (2.35,-3.25) -- cycle;
+  \draw[black!55]
+    (2.35,-3.45) -- (4.85,-3.45) -- (4.25,-4.55) -- (2.95,-4.55) -- cycle;
+  \fill[black!6]
+    (0.80,-0.85) -- (6.40,-0.85) -- (5.70,-1.95) -- (1.50,-1.95) -- cycle;
+  \fill[black!12]
+    (1.50,-2.15) -- (5.70,-2.15) -- (4.85,-3.25) -- (2.35,-3.25) -- cycle;
+  \fill[black!20]
+    (2.35,-3.45) -- (4.85,-3.45) -- (4.25,-4.55) -- (2.95,-4.55) -- cycle;
+  \node[font=\footnotesize, text=reviewink] at (3.60,-1.40) {1,200 screened};
+  \node[font=\footnotesize, text=reviewink] at (3.60,-2.70) {180 marker-positive (15\%)};
+  \node[font=\footnotesize, text=reviewink] at (3.60,-4.00) {126 enrolled};
+  \node[anchor=west, font=\scriptsize\bfseries, text=reviewink]
+    at (6.70,-1.20) {Arithmetic};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.70,-1.65) {$p=0.15$ (cohort frequency)};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.70,-2.10) {Other criteria pass $70\%$};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.70,-2.55) {$N=126$ target enrolment};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.70,-3.00) {\fignscreen};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.70,-3.45) {$=1{,}200$ (nearest 10)};
+  \draw[black!30] (6.70,-3.90) -- (9.75,-3.90);
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.70,-4.30) {Paperclip: assay and cutoff};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.70,-4.75) {Biomni: Open Targets / cBioPortal};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (6.70,-5.20) {Prognostic $\neq$ predictive};
+  \node[anchor=west, font=\scriptsize, text=reviewink]
+    at (.25,-5.70) {Quote verification confirms the abstract text, not clinical transportability.};
+}
+
+\newcommand{\papertitle}{Specialist Agent Skills for Clinical Development\texorpdfstring{\\}{ }%
+versus an Out-of-the-Box Frontier Model:\texorpdfstring{\\}{ }%
+Supporting Oncology Trial Design Optimisation}
+\title{\papertitle}
+\hypersetup{pdftitle={\papertitle}}
+\author{Sajan Khosla\\UCL Innovative Clinical Trials Unit, University College London, London, UK}
+\hypersetup{pdfauthor={Sajan Khosla}}
+\date{December 2026 --- working draft}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+As oncology clinical trial designs become increasingly complex, there is a
+growing need to optimise the design approach so that studies are better
+positioned for success. We evaluated expert-derived specialist skills that
+combine a frontier model with deterministic retrieval and calculation tools
+against the same out-of-the-box frontier model, Claude Opus 5.5, to measure
+how much review quality can improve. In a sealed cohort of 111
+registry-derived design briefs, a six-specialist committee with retrieval
+and calculation tools was compared with a single tool-free reviewer. Both
+completed all 80 briefs with planted defects and 30 of 31 unseeded briefs.
+The committee corrected 219/240 defects (91.3\%) versus 183/240 (76.3\%), a
+paired gain of 15.0 percentage points (95\% interval resampling briefs,
+10.0 to 20.4). It also flagged more unplanted fields (97/588 versus 49/588);
+these flags were not adjudicated as false positives. In a separate citation
+task, a single tool-enabled clinical reviewer had a lower unsupported-claim
+share than the baseline in 30 of 38 scorable pairs (mean paired difference,
+$-12.1$ points; 95\% interval, $-17.0$ to $-7.3$), but returned slightly
+fewer corroborated figures per brief. Specialist review improved correction
+against a fixed key and citation support under the tested configurations.
+Neither result establishes that a recommended design is clinically
+preferable.
+\end{abstract}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\small, >={Latex[length=2mm]}, flow/.style={->, semithick, draw=black!70},
+  block/.style={rounded corners=2pt, draw=black!40, fill=black!3, align=center,
+                inner sep=5pt, minimum height=10mm},
+  product/.style={block, draw=diffusebar, fill=diffusebar!8},
+  check/.style={block, draw=black!65, fill=black!8}]
+  \node[anchor=west, font=\small\bfseries] at (-7.15,0) {A\quad Paired head-to-head evaluation};
+  \node[block, text width=8cm] (inputs) at (0,-0.75)
+    {\textbf{Same trial brief, task and output schema}};
+  \node[block, text width=6cm] (plain) at (-3.55,-2.15)
+    {\textbf{Plain Claude Opus}\\One call, no retrieval tools};
+  \node[product, text width=6cm] (diffuse) at (3.55,-2.15)
+    {\textbf{Diffuse-clinical with Claude Opus}\\One reviewer or six specialists};
+  \node[check, text width=8cm] (score) at (0,-3.75)
+    {\textbf{Identical code-only scoring within each track}\\Historical-source checks or sealed answer key};
+  \draw[flow] (inputs.south) -- ++(0,-0.27) -| (plain.north);
+  \draw[flow] (inputs.south) -- ++(0,-0.27) -| (diffuse.north);
+  \draw[flow] (plain.south) |- (-1.9,-3.02) -- ([xshift=-1.9cm]score.north);
+  \draw[flow] (diffuse.south) |- (1.9,-3.02) -- ([xshift=1.9cm]score.north);
+
+  \node[anchor=west, font=\small\bfseries] at (-7.15,-4.75) {B\quad Inside a specialist review};
+  \node[product, text width=3.65cm] (frame) at (-5,-5.85)
+    {\textbf{Frame the question}\\Setting and regimen\\Endpoint};
+  \node[check, text width=4cm] (tools) at (0,-5.85)
+    {\textbf{Run evidence checks}\\Retrieve records\\Normalize and summarize};
+  \node[product, text width=3.65cm] (interpret) at (5,-5.85)
+    {\textbf{Interpret and report}\\Assess clinical fit\\Report cited figures};
+  \draw[flow] (frame.east) -- (tools.west);
+  \draw[flow] (tools.east) -- (interpret.west);
+  \draw[flow, dashed] (interpret.south) -- ++(0,-0.42) -|
+    node[pos=0.25, below, font=\scriptsize] {Request a narrower or additional check as needed}
+    (tools.south);
+\end{tikzpicture}
+\caption{Study and review workflows. (A) Both arms use the same underlying
+model and respond to the same brief; only Diffuse-clinical adds specialist
+instructions and review-time tools (and multiple reviewers in the seeded
+track). (B) The model directs the review and interprets the results
+(blue); code-backed tools return evidence and computations (gray).
+Independent scoring takes place after review and does not participate in
+the feedback loop.}
+\label{fig:workflow}
+\end{figure}
+
+\section{Introduction}
+An event-driven oncology trial can be correctly powered on paper and still
+miss its planned readout. If control patients live longer than assumed,
+deaths accrue more slowly. If a required biomarker is rarer than assumed,
+more patients must be screened to meet the enrolment target. Reviewing
+such a design requires both calculation and clinical judgment. A correct
+calculation cannot rescue a control estimate taken from the wrong
+treatment line.
+
+These are tractable questions for evaluating language models because parts
+of the answer can be checked independently. Prior work has assessed whether
+medical references support model-generated statements \cite{wucitation}.
+TrialDesignBench tests a different design decision: whether a model's
+choice of an early-phase dose-finding method agrees with an expert-derived
+reference \cite{trialdesignbench}. Paper2Agent demonstrates how a model
+can call executable research tools instead of recreating an analysis in
+prose \cite{paper2agent}.
+
+We tested whether adding \emph{specialist agent skills}---role-specific
+instructions and tools for retrieving evidence or performing
+calculations---improves review of randomized phase II and III oncology
+designs. We compared the same model with and without our specialist
+suite, \textbf{Diffuse-clinical}. One comparison asked whether cited
+figures from earlier trials could be corroborated; the other asked
+whether reviewers could correct deliberately introduced errors. Neither
+required knowing how the trial under review would turn out.
+
+\section{Methods}
+\subsection{Paired comparison}
+Within each comparison, both arms received the same brief, task and
+structured-output schema. The baseline, Claude Opus 5.5
+(\texttt{claude-opus-5-5}), reviewed the brief in one call without
+retrieval tools. The specialist arm used the same model with a clinical
+reviewer for citation verification, or with six reviewers working in
+parallel for seeded error correction. Both benchmark runners removed the
+workbench's standing review checklist from the specialist prompts. They
+retained the role instructions, rules for evidence use, and restrictions
+on which tools the design made available. Each specialist chose what to
+request and what to report (Figure~\ref{fig:workflow}).
+
+The seeded evaluation combined the six reports by a fixed rule for each
+field; specialists did not critique one another, and no model acted as
+chair. Code scored the final structured outputs in both comparisons. We
+describe these configurations separately from the workbench capabilities,
+consistent with recommendations for reporting language-model evaluations
+\cite{tripodllm}. The comparisons do not isolate the effects of the
+prompts, the tools, or the additional reviewers.
+
+\subsection{How the workbench supports a review}
+Outside the benchmark, the workbench can route a brief to the relevant
+specialists, run fixed checks without model inference, and let a reviewer
+request further evidence through the Model Context Protocol (MCP). It can
+also return contested assumptions for cross-specialist review and ask a
+model chair to summarise disagreements. For example, an event forecast
+from biostatistics may need recalculation if enrolment finds that the
+planned sites cannot recruit at the assumed rate.
+Figure~\ref{fig:orchestration} distinguishes this optional synthesis from
+the field-level merge used in the evaluation.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\small, >={Latex[length=2mm]}, flow/.style={->, semithick, draw=black!70},
+  box/.style={rounded corners=2pt, draw=black!45, fill=black!4, align=center,
+              inner sep=4pt, minimum height=11mm},
+  role/.style={box, draw=diffusebar, fill=diffusebar!8, text width=4.2cm},
+  wide/.style={box, text width=11cm}]
+  \node[anchor=west, font=\small\bfseries] at (-7.45,0.95)
+    {A\quad Parallel specialist review};
+  \node[wide] (router) at (0,0) {\textbf{Structured oncology trial brief}};
+  \draw[rounded corners=3pt, draw=diffusebar!55, fill=diffusebar!3]
+    (-7.45,-1.02) rectangle (7.45,-4.22);
+  \node[font=\small\bfseries] at (0,-1.35) {Specialist reviews run in parallel};
+  \draw[flow] (router.south) -- (0,-1.02);
+  \node[role] at (-5,-2.22) {\textbf{Biostatistics}\\Events, power, readout};
+  \node[role] at (0,-2.22) {\textbf{Clinical review}\\Comparator and effects};
+  \node[role] at (5,-2.22) {\textbf{Enrolment}\\Accrual and site feasibility};
+  \node[role] at (-5,-3.52) {\textbf{Competitive landscape}\\Trial status and dates};
+  \node[role] at (0,-3.52) {\textbf{Safety}\\Labels, adverse events};
+  \node[role] at (5,-3.52) {\textbf{Translational science}\\Targets and biomarkers};
+  \node[box, text width=6.15cm, minimum height=15mm] (compute) at (-3.72,-5.82)
+    {\textbf{Specialist tools (MCP)}\\Local calculations; public databases\\and hosted literature readers};
+  \node[box, text width=6.15cm, minimum height=15mm] (reports) at (3.72,-5.82)
+    {\textbf{Structured specialist findings}\\
+     Evidence and calculations\\Interpreted in the context of the brief};
+  \draw[<->, semithick, draw=black!70] (-3.72,-4.22) --
+    node[midway, right, font=\scriptsize] {Requests and results} (compute.north);
+  \draw[flow] (3.72,-4.22) -- (reports.north);
+  \node[box, text width=6.15cm] (workbench) at (-3.72,-7.77)
+    {\textbf{Workbench synthesis}\\Optional cross-review and model chair};
+  \node[box, text width=6.15cm] (benchmark) at (3.72,-7.77)
+    {\textbf{Seeded-error evaluation}\\Fixed field merge; no model chair};
+  \draw[flow] (reports.south) -- ++(0,-0.27) -| (workbench.north);
+  \draw[flow] (reports.south) -- (benchmark.north);
+
+  \node[anchor=west, font=\small\bfseries] at (-7.45,-9.0)
+    {B\quad How a specialist uses a tool};
+  \node[role, minimum height=17mm] (request) at (-5,-10.25)
+    {\textbf{Request a check}\\Named tool and\\validated inputs};
+  \node[box, text width=4.2cm, minimum height=17mm] (execute) at (0,-10.25)
+    {\textbf{Run the check}\\Compute locally or\\query a remote source};
+  \node[role, minimum height=17mm] (response) at (5,-10.25)
+    {\textbf{Interpret the result}\\Assess the method,\\source and clinical fit};
+  \draw[flow] (request.east) -- (execute.west);
+  \draw[flow] (execute.east) -- (response.west);
+\end{tikzpicture}
+\caption{How the workbench divides a design review. (A) The specialists
+work in parallel. The bottom row shows the two ways of combining their
+findings. (B) A local tool server can run a calculation or obtain
+evidence from an external service. The reviewer judges whether the
+result applies to the brief.}
+\label{fig:orchestration}
+\end{figure}
+
+A local server receives a named request with structured arguments.
+TypeScript, Python and R routines run on the host; registry and
+literature searches can contact external services. Hosting the server
+locally does not freeze a database or make a hosted reader deterministic.
+The benchmark logs retain tool names and arguments, not raw responses.
+In the seeded evaluation they record 313 requests to TypeScript
+biostatistics tools and none to an R-backed tool. These counts describe
+requests, not confirmed executions or contributions to the score.
+
+\subsection{Six specialist workflows}
+Figures~\ref{fig:reviewcomic} and~\ref{fig:reviewcomicB} summarise each
+specialist as a short analysis note: question, method and sources, a
+worked example of the quantitative output, and the finding carried
+forward. The numbers illustrate workbench capability and are not
+evaluation scores.
+
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}
+  \reviewpanel{0}{a}{Biostatistics}
+    {How many events does a 1:1 survival design need, and when do they accrue?}
+    {Schoenfeld approximation under proportional hazards via the TypeScript
+      engine, or R \texttt{rpact}/\texttt{clinfun} for interim boundaries and
+      Simon two-stage designs.}
+    {$D=331$ at HR~$0.70$, one-sided $\alpha=0.025$ and $90\%$ power; the
+      analysis date is when expected events reach $D$ under stated accrual.}
+    {\vizbiostats}
+  \reviewpanel{-7.00}{b}{Clinical review}
+    {What control-arm performance is supported by comparable prior trials?}
+    {NCI PDQ for the treatment setting; ClinicalTrials.gov for arm-level
+      outcomes; inverse-variance DerSimonian--Laird pooling of log medians;
+      assurance over a prior on the effect.}
+    {Pooled historical median 6.3 months (95\% CI 5.4--7.3); the sponsor
+      target is compared with earlier hazard ratios; indirect matches are flagged.}
+    {\vizclinical}
+  \reviewpanel{-14.00}{c}{Enrolment}
+    {Is the planned footprint sufficient to meet the enrolment deadline?}
+    {Registry site counts and start-to-completion benchmarks; a
+      Poisson--gamma recruitment model with staggered activation and
+      heterogeneous site rates.}
+    {Mean 0.42 patients per active site-month yields
+      $P(\mathrm{finish}\leq 24\,\mathrm{months})=0.71$ under a 120-site
+      opening plan.}
+    {\vizenrolment}
+\end{tikzpicture}
+\caption{Analysis summaries for biostatistics, clinical review and
+enrolment. Each panel states the question and method, shows a worked
+example of the quantitative output, and records the finding. Values are
+illustrative of tool capability and are not scored benchmark outputs.}
+\label{fig:reviewcomic}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}
+  \reviewpanel{0}{a}{Safety}
+    {Does the comparator label carry a boxed warning, and what incidence
+      can the safety database resolve?}
+    {openFDA labels by product and formulation; Wilson intervals for
+      observed rates; FAERS only for disproportionate reporting; posted
+      trial adverse-event tables when available.}
+    {Boxed warning for immune-mediated toxicity; observed grade~$\geq$3
+      AE rate 3/100 with Wilson 95\% CI 1.0--8.5\%.}
+    {\vizsafety}
+  \reviewpanel{-7.00}{b}{Competitive intelligence}
+    {Which active programmes in this setting may report first?}
+    {Open Targets for target and drug aliases; ClinicalTrials.gov for
+      recruitment status and primary-completion dates; filters for modality
+      and treatment line.}
+    {Same-setting timelines distinguish estimated from actual completion;
+      overdue estimates are not treated as completed or reported.}
+    {\vizcompetitive}
+  \reviewpanel{-14.00}{c}{Translational review}
+    {What screening volume is implied by a credible marker prevalence?}
+    {Paperclip for assay and cutoff in primary reports; Biomni database
+      calls to Open Targets and cBioPortal for alteration frequency in the
+      relevant tumour cohort.}
+    {A 15\% marker-positive yield and 70\% passage of other criteria imply
+      about 1{,}200 screens for 126 enrolled patients.}
+    {\viztranslational}
+\end{tikzpicture}
+\caption{Analysis summaries for safety, competitive intelligence and
+translational review (continued from Figure~\ref{fig:reviewcomic}).
+Values remain illustrative of tool capability.}
+\label{fig:reviewcomicB}
+\end{figure}
+
+\paragraph{Biostatistics.}
+The first distinction is between events, patients and time. For a fixed
+survival design, the TypeScript tools use the target hazard ratio,
+allocation, one-sided type I error and power to calculate the required
+events under proportional hazards \cite{schoenfeld}. A separate calculation
+projects when those events will accrue given the enrolment schedule and
+assumptions about survival and dropout. Simulation can test what changes
+if the treatment effect begins later than assumed.
+
+The workbench also offers a local R sizing workflow. For a two-arm
+survival design, \href{https://CRAN.R-project.org/package=rpact}{\texttt{rpact}}
+calculates the event requirement across candidate hazard ratios. With
+accrual and follow-up specified, it also returns the patient requirement
+and analysis time; the reviewer can vary baseline hazards, accrual
+rates over calendar time, or dropout. For binary endpoints, the inputs
+are the two response rates; for continuous endpoints, the mean
+difference and standard deviation. Both return patient counts, or power
+at a proposed sample size. If there are interim analyses, the reviewer
+can specify information fractions and a spending function to obtain
+look-specific stopping boundaries and a maximum sample or event count
+\cite{landemets}. For a single-arm response study, \texttt{clinfun}
+gives Simon two-stage designs with an early stop for inactivity. The
+optimal design minimises expected enrolment under the null; the minimax
+design minimises maximum enrolment \cite{simon}. The wrappers return the
+method, package version and assumptions alongside the estimates.
+
+\paragraph{Clinical review.}
+The reviewer identifies the tumour, line of therapy and biomarker group
+before looking for historical comparisons. It can consult the US National
+Cancer Institute's PDQ treatment summaries for the options and pivotal
+trials discussed in that setting. PDQ provides evidence summaries, not
+clinical practice guidelines \cite{ncipdq}. The reviewer can then examine
+registered outcomes for arms that received the proposed comparator,
+regardless of their original trial assignment \cite{ctgov}. An arm from
+a different line or biomarker population provides indirect evidence, even
+when the drug name matches.
+
+The clinical tool uses an inverse-variance random-effects model to pool
+log-transformed survival medians, estimating between-trial variance by
+the DerSimonian--Laird method \cite{dersimonian}. It counts each trial
+once and uses reported confidence bounds to estimate precision. It
+reports the back-transformed summary and 95\% confidence interval, and
+adds a 95\% prediction interval only
+when at least five trials contribute. This review-time estimate differs
+from the sealed scoring reference, the unweighted median of eligible
+arm medians. To assess a proposed treatment effect, the reviewer can
+compare it with earlier hazard ratios. The clinical engine can also
+estimate assurance by averaging power over a distribution of plausible
+effects, rather than conditioning on the sponsor's target \cite{assurance}.
+
+\paragraph{Enrolment.}
+The reviewer works backwards from the target and deadline to the
+patients each active site must enrol per month. Registry comparators
+provide site counts and time from start to primary completion, which
+includes follow-up and is not the accrual window. A Poisson--gamma
+recruitment model allows sites to open at different times and recruit
+at different rates \cite{anisimov}. It can
+report a distribution of completion times or the probability of meeting
+a deadline under stated assumptions; observed site counts can inform a
+reforecast. A feasible rate in an unselected population need not be
+feasible after biomarker screening.
+
+\paragraph{Safety.}
+The reviewer checks the product and formulation in each arm against
+openFDA labels for boxed warnings and pretreatment tests \cite{openfda}.
+Given the number of patients with an event and the number exposed, the
+safety tool uses a Wilson score interval for observed incidence
+\cite{wilson}. If none of $n$ patients has the event, the exact
+one-sided 95\% upper risk bound is $1-0.05^{1/n}$ for independent
+patients with the same risk. By contrast, disproportionate spontaneous
+reporting in the FDA Adverse Event Reporting System can flag a signal
+but cannot estimate incidence or establish causation \cite{fdaevents}.
+
+\paragraph{Competitive intelligence.}
+The reviewer resolves target and drug aliases, then distinguishes trials
+of the same modality in the proposed setting from other ways of targeting
+the same biology. A trial in another treatment line may inform the
+mechanism without competing for the same patients. For each relevant
+study, the reviewer can report the registry identifier, recruitment
+status and whether primary completion is estimated or actual. An overdue
+estimate is not evidence that the trial has finished or reported results.
+
+\paragraph{Translational review.}
+This specialist uses two distinct routes to evidence. For structured
+database queries, fixed Python code calls Biomni's database functions
+directly; it does not run Biomni's autonomous agent or execute
+model-written code \cite{biomni}. The reviewer can resolve target names
+against Open Targets and examine target--disease evidence
+\cite{opentargets}, then use cBioPortal to identify relevant tumour
+cohorts and the denominator for an alteration frequency \cite{cbioportal}.
+An association between expression and survival in one cohort may be
+prognostic; it does not establish that the marker predicts differential
+benefit from the proposed treatment \cite{ballman}.
+
+For questions a database field cannot answer---which assay and cutoff
+defined a positive screen, for example---the reviewer can query
+Paperclip's hosted literature service \cite{paperclip}. It can narrow
+a search to primary reports, ask per-paper readers to extract passages
+with line references, and synthesise those passages with each claim
+linked to its paper. A reviewer can reopen the source lines to check a
+numerator, denominator or qualification before translating prevalence
+into a screening requirement. Unlike the fixed Biomni queries, this
+reading and synthesis use external models. Neither a database match
+nor a literature summary establishes the yield at the planned sites.
+
+\subsection{Seeded design review: cohort and reference construction}
+We screened 3,864 running randomized oncology treatment studies first
+posted on ClinicalTrials.gov since January 2022 and without posted results.
+Eligibility required one identifiable control, at least one experimental
+arm, a first primary endpoint of progression-free survival (PFS) or overall
+survival (OS), an assignable tumour subtype, treatment line and stage, and
+historical evidence for the control. Phase I components were excluded.
+The 111 eligible trials comprised 16 phase II, six phase II/III and 89
+phase III studies; 74 used PFS and 37 used OS. Each supplied a setting
+for a \emph{hypothetical} design. The target trial's title, registry identifier
+and sponsor were withheld, but the treatment arms and eligibility text could
+still identify the trial.
+
+\paragraph{Clinical reference.}
+Sixty-seven trials matched a setting in the frozen standard-of-care matrix.
+For 65 trials, the matrix also supplied historical arms for the same
+endpoint and regimen. For the other 46, we required an equivalent regimen,
+matching subtype, treatment line, stage and selected genes, and at least
+20 analysed patients in a historical control arm. The reference median was
+the unweighted median of the qualifying arm medians, rounded to one decimal
+month; the brief quoted the value from the largest contributing arm. These
+are distinct quantities: one summarises the historical arms; the other
+is a claim about a particular study. Neither
+is a patient-level pooled survival estimate. For 58 trials there was only
+one contributing arm.
+
+\paragraph{Design arithmetic.}
+For 1:1 allocation, target hazard ratio $h$, one-sided type~I error
+$\alpha$ and power $1-\beta$, the reference event count followed the
+Schoenfeld approximation
+$D=\lceil 4(z_{1-\alpha}+z_{1-\beta})^{2}/(\log h)^{2}\rceil$,
+where $z_{q}$ is the standard normal quantile \cite{schoenfeld}.
+For phase~II, a hazard ratio of 0.60, one-sided $\alpha=0.10$ and
+80\% power yield 70 events. For phase~II/III and III, the corresponding
+values are 0.70, 0.025 and 90\%, yielding 331 events. The target sample
+size was the larger of registered enrolment and $D/0.70$ rounded up to
+an even integer. Accrual duration was the rounded ratio of target
+enrolment to eight patients per month (phase~II) or 25 (otherwise),
+bounded to 12--48 months. Given a control median $m_{C}$, we assumed
+exponential hazards $\lambda_{C}=\log(2)/m_{C}$ and
+$\lambda_{E}=h\lambda_{C}$, uniform entry and no dropout. The readout
+was the month, relative to a March 2027 start, at which the
+\emph{expected} number of events reached $D$. Changing $m_{C}$ therefore
+moves the calendar date without changing the event requirement. This
+date is neither the registered primary completion nor a promised data
+release.
+
+For biomarker-selected briefs, the reference number to screen was
+$N/(0.70p)$, rounded to the nearest ten, where $N$ is target enrolment,
+$p$ is the marker-positive fraction, and 0.70 is the assumed fraction of
+marker-positive patients passing all other criteria. The prevalence table
+contained 14 entries; 39 quoted passages were checked for occurrence in
+abstracts from 17 PubMed records. This check verifies a quotation, not
+whether its population or assay matches the intended use.
+
+\paragraph{Perturbations and blinding.}
+We sealed the inputs and key on 6 December 2026 before running either
+configuration. Eighty briefs received three different defects each; 31
+received none. Assignment prioritised trials capable of carrying a
+comparator-regimen, screening or boxed-warning defect, with hash ordering
+within priority groups. It was not a random sample of clinical errors.
+The eight error types and scoring tolerances appear in
+Appendix~\ref{sec:rubric}. A substituted control could be a superseded
+regimen or one used in a different setting. Its supporting citation, median,
+backbone and downstream fields were changed where applicable so that one
+substitution could not be detected simply by finding inconsistent drug names.
+A screening error could use a genuine prevalence from the wrong population
+or miscalculate the screening denominator. Comparator warnings and competing
+trial facts were keyed to drug labels and registry records, respectively.
+Neither configuration received the key or the error assignments.
+
+\paragraph{Scoring and statistical analysis.}
+For each reported field, the scorer took the first proposed correction from
+the designated owner. If the owner was silent, it used the first specialist
+reporting that field in a fixed order: clinical review, biostatistics,
+enrolment, competitive intelligence, safety, then translational review.
+An error was \emph{caught} if the field was flagged and \emph{corrected}
+only if a replacement met the sealed rule. The primary estimate was the
+paired difference in the proportion of planted errors corrected. For the
+95\% percentile interval, 4,000 bootstrap samples drew whole seeded briefs
+with replacement, keeping the three related errors and both configurations
+together. This interval quantifies variation across briefs under the fixed
+case mix; it does not capture model rerun variability or uncertainty in
+the clinical key.
+
+We also counted unplanted fields flagged in paired reviews. Each brief had
+nine possible field slots because a screening defect can involve both
+prevalence and the number to screen. We excluded planted defects, their
+second screening slot when applicable, and slots altered for consistency.
+This left 588 slots, including 166 not printed in their brief. The second
+measure of review burden was the proportion of unseeded briefs with any
+such flag. An unseeded brief need not be clinically correct, and neither
+measure estimates specificity.
+
+\subsection{Citation verification}
+We sampled from a ClinicalTrials.gov cohort assembled on 4 December 2026
+\cite{ctgov}. The query selected randomized, interventional,
+industry-sponsored phase II or III oncology treatment studies that were
+recruiting, active without recruiting, or enrolling by invitation. Eligible
+records had their primary completion between July 2026 and December 2027,
+no posted results, a start in 2020 or later, exactly one registered control
+and at least one experimental arm. We excluded phase I components and trials
+named in an indexed PubMed record at cohort construction. Of 548 retrieved
+records, 246 remained eligible; a deterministic hash selected 160. Among the
+123 with a registered response or survival measure, a second SHA-256
+ordering of the NCT identifiers selected 40 (15 phase II, one phase II/III,
+24 phase III).
+
+Each structured registry brief included trial identifiers, treatment arms,
+outcomes, and an eligibility excerpt. The reviewer assessed the standard
+of care, expected control-arm performance, and plausibility of an
+experimental benefit. It returned prose and a record for each cited number
+with NCT identifier, trial name, regimen, endpoint, value, and population.
+Numerical checks covered objective response rate (ORR), median progression-free
+and overall survival (PFS and OS), and hazard ratios for PFS and OS.
+The target trial's own outcome was outside the task. Correct recall of earlier
+studies was a valid source of evidence.
+
+The checker resolved NCT identifiers, applied trial-name or regimen matching,
+and compared values with registry result groups. For hazard ratios it compared
+reported analyses without requiring an arm label. Tolerances were one
+percentage point for ORR, 0.015 for hazard ratios, and the larger of 0.15 months
+or 3\% for medians. When a matching registry result was unavailable it searched
+up to 40 PubMed records indexed under the NCT identifier or naming it in the
+title or abstract \cite{pubmed}; a number within 250 characters of the
+endpoint keyword could support a claim. A registry match with an
+unconfirmed result group received a separate verdict. Prose NCT identifiers
+were checked for existence, without adjudicating all prose statements.
+
+The paired outcome was each review's share of claims classified as an
+unresolved NCT identifier, wrong trial, differing posted value, or
+unsupported by the searched sources. The denominator excludes claims
+that supplied an identifier only. It includes claims with missing or
+malformed identifiers and claims with an unconfirmed result group,
+neither of which contributes to the numerator. An unsupported claim is
+therefore a checker verdict, not a finding of fabrication. The two-sided
+sign test used discordant briefs; briefs with an empty denominator in
+either arm were omitted. We also report pooled verdict counts, matched
+figures per review, and an exploratory paired percentile interval for
+the mean difference (10,000 resampled pairs, seed~7). The paired outcome
+weights each brief equally; pooled claim counts give more weight to
+longer reviews.
+
+\section{Results}
+\subsection{Correction and review burden}
+Both configurations reviewed all 80 seeded briefs. The baseline also
+completed all 31 unseeded briefs; one safety specialist timed out twice on
+an unseeded brief, leaving 110 paired reviews. This loss affects the burden
+comparison but not the primary correction denominator.
+
+The committee corrected 219 of 240 planted errors versus 183 for plain
+Opus (Table~\ref{tab:main}). Of these, 177 were corrected by both,
+42 only by the committee, six only by plain Opus, and 15 by neither.
+The net gain was 36 corrections, or 15.0 percentage points (95\% paired
+brief-bootstrap interval, 10.0 to 20.4). The committee corrected all three
+defects in 64 of 80 briefs, compared with 37 for the baseline. Before the
+field-level merge, at least one specialist had proposed a correct answer
+for 231 defects. That is a retrospective upper bound requiring knowledge
+of the key, not the score of a deployable reviewer.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Aggregate paired results. The specialist configuration was a
+six-reviewer committee for error correction and one clinical reviewer for
+citation verification. Within each task, the baseline was one call to the
+same model without retrieval. Counts refer to different units as indicated.}
+\label{tab:main}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Measure & Plain Opus & Diffuse-clinical\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Seeded design review: 80 seeded and 30 unseeded paired briefs}}\\
+Planted errors caught & 204/240 (85.0\%) & 237/240 (98.8\%)\\
+\textbf{Planted errors corrected} & \textbf{183/240 (76.3\%)} & \textbf{219/240 (91.3\%)}\\
+Unplanted field slots flagged & 49/588 (8.3\%) & 97/588 (16.5\%)\\
+Unseeded briefs with any flag & 19/30 (63.3\%) & 28/30 (93.3\%)\\
+Estimated model usage per paired brief (USD) & 0.09 & 1.61\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Citation verification: 40 paired briefs; 38 with two scorable shares}}\\
+Structured claims submitted & 874 & 670\\
+Claims with a well-formed NCT identifier & 837/874 & 663/670\\
+Unsupported claims, pooled & 108/776 (13.9\%) & 11/610 (1.8\%)\\
+Numeric claims matching posted results & 392/733 (53.5\%) & 548/603 (90.9\%)\\
+Numeric claims matching abstracts & 230/733 (31.4\%) & 35/603 (5.8\%)\\
+Registry or abstract matches per brief & 15.6 & 14.6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The higher correction rate came with more issues to review. The committee
+flagged 97 unplanted slots versus 49, including at least one flag in
+28 of 30 unseeded briefs versus 19 of 30. These counts do not say how
+many of the additional objections a clinical reviewer would accept.
+They also do not estimate specificity: 166 of the 588 slots were never
+printed in the brief, so a flag there can mean either over-reporting or
+recognition of an unstated assumption. Summed model-usage estimates
+averaged USD 1.61 versus USD 0.09 per paired brief; these were not
+incremental subscription charges or measurements of staff time.
+
+\subsection{Support for cited results}
+Among 38 pairs with scorable shares, the clinical specialist had fewer
+unsupported claims as a proportion of its review in 30, plain Opus in two;
+six were tied. The mean paired difference was $-12.1$ percentage points
+(95\% paired bootstrap interval, $-17.0$ to $-7.3$; exact two-sided sign
+test on the 32 non-tied briefs, $p=2.46\times10^{-7}$). The specialist
+matched a larger share of its numeric claims to posted results, but made
+fewer claims and returned slightly fewer registry- or abstract-matched
+figures per brief (14.6 versus 15.6; Table~\ref{tab:main}).
+
+Figure~\ref{fig:example} illustrates what a match establishes: 6.3 months
+was the chemotherapy-arm median OS in the second-line RATIONALE-302 trial,
+not the expected survival of a later-line, EGFR-high population.
+The specialist explicitly treated the comparison as indirect. Conversely,
+in an adjuvant breast cancer brief it returned invasive disease-free
+survival hazard ratios in PFS fields. The checker flagged them: finding
+the right paper did not resolve an endpoint mismatch.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\small, >={Latex[length=2mm]}, flow/.style={->, semithick, draw=black!70},
+  card/.style={draw=black!40, fill=black!3, rounded corners=2pt, align=center,
+               text width=4.1cm, minimum height=23mm, inner sep=4pt}]
+  \node[card] (brief) at (-5,0)
+    {\textbf{Design being reviewed}\\Third-line or later,\\EGFR-high esophageal\\squamous cell carcinoma};
+  \node[card] (record) at (0,0)
+    {\textbf{Registry evidence}\\\mbox{RATIONALE-302}\\Second-line chemotherapy\\Median OS: 6.3 months};
+  \node[card, draw=diffusebar, fill=diffusebar!8] (assessment) at (5,0)
+    {\textbf{Specialist interpretation}\\Use as indirect context;\\do not treat as a direct\\later-line control estimate};
+  \draw[flow] (brief.east) -- (record.west);
+  \draw[flow] (record.east) -- (assessment.west);
+\end{tikzpicture}
+\caption{A verified figure can still be indirect evidence. In the review
+of \href{https://clinicaltrials.gov/study/NCT04415853}{NCT04415853},
+the Diffuse-clinical reviewer cited a 6.3-month median OS from the investigator's-choice
+chemotherapy arm of
+\href{https://clinicaltrials.gov/study/NCT03430843}{RATIONALE-302} \cite{rationale302}.
+The code-only scorer matched the posted result; whether that result applies
+to the target population is a separate clinical judgment.}
+\label{fig:example}
+\end{figure}
+
+\section{Discussion}
+Specialist review improved two different outcomes: correcting known
+defects when the denominator was fixed, and supporting the claims a
+reviewer chose to make. The first is a test of recovery against a key.
+The second also reflects evidence selection: a reviewer can improve its
+match rate by reporting fewer figures or favouring endpoints that are
+well documented. The combination of a higher citation-match rate and
+fewer matched figures per brief is why neither rate nor volume alone
+is an adequate measure of evidence quality. Oncology trial results are
+not uniformly available in registries or publications \cite{registryreporting}.
+A number absent from the searched sources is not necessarily wrong;
+conversely, a nearby number in an abstract may refer to a different
+arm, time point or analysis population.
+
+\paragraph{When specialists disagree.}
+An event forecast depends on the control median, but the two fields have
+different owners. A parallel review can therefore return a revised median
+alongside a date derived from the unrevised value. Inspection of missed
+readouts also identified calendar conversion errors and differences between
+a specialist's rationale and its submitted date; co-occurrence with a
+planted median does not establish a single cause. Some unplanted readout
+flags cited the actual registry entry despite the withheld identifier.
+A registered primary-completion date and a modelled time to a target
+event count answer different questions. A useful synthesis step would
+preserve the distinction, propagate changed inputs, and check that the
+final structured fields match the stated calculations. The present
+evaluation did not test that step.
+
+\paragraph{Limits of the clinical reference.}
+The standard-of-care matrix was frozen before manual clinical validation;
+a regimen accepted by the key is not necessarily the best comparator for
+a particular jurisdiction or patient population. A single historical arm,
+or a median across arms, cannot separate treatment effects from differences
+in eligibility, subsequent therapy or follow-up. Constant hazards and
+uniform accrual make event timing reproducible, not necessarily realistic.
+The screening references illustrate a related problem: one entry labelled
+BRAF V600 uses a published 48\% prevalence for \emph{any} BRAF mutation.
+The source explicitly distinguishes V600E, V600K and other genotypes
+\cite{longbraf}. Verifying the quote does not validate the mapping. We
+report the sealed score without post hoc changes; it measures agreement
+with that reference, not independent clinical adjudication.
+
+\paragraph{Generalisability and the next comparison.}
+The choice of error types, the requirement for historical control data,
+and priority assignment of seedable trials constrain where the estimate
+applies. Seventy-five of the 111 source trials were used during benchmark
+development; this is not external validation on unseen trial settings.
+Withholding identifiers does not prevent recognition from public records
+or model training. The comparator also differed in instructions, tool
+access, number of calls and compute budget. These data describe the
+performance of the \emph{configuration as tested}, not a causal contribution
+from any agent, R package or literature reader. A matched-budget comparison
+of one reviewer with tools, multiple reviewers without tools and the full
+committee would help separate these contributions. For clinical utility,
+a stronger test would prospectively sample new briefs and ask blinded
+oncologists, statisticians and operations leads to adjudicate proposed
+changes, including unplanted flags, before measuring acceptance and
+review time. Those outcomes are not recoverable from the present counts.
+
+\section{Conclusion}
+On 240 planted defects, the six-specialist committee delivered 36 more
+correct replacements than one tool-free call to the same model. It also
+generated more unplanted-field flags and used more model resources.
+Separately, a single specialist improved citation support without
+increasing the number of corroborated figures per brief. Whether these
+gains translate into better protocol decisions remains an open empirical
+question.
+
+\section{Code and data availability}
+The study repository contains the task instructions, structured response
+schemas, archived submissions, citation checker and the scorer used for
+the sealed cohort. The seal records SHA-256 digests of the inputs, key
+and clinical reference files. Citation verdicts depend on the registry
+and abstract snapshots; querying current records need not reproduce them.
+The draft participant export does not distribute this sealed cohort and
+its scoring rubric. The paper's build notes identify the exact local
+artifacts for reproduction; no public archive identifier is available
+at the time of writing.
+
+\appendix
+\section{Seeded correction rules}\label{sec:rubric}
+These are scoring criteria for the hypothetical briefs, not margins of
+clinical equivalence. Numeric tolerances are relative unless a month
+window is specified.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.65\linewidth}@{}}
+\toprule
+Field & Criterion for correction\\
+\midrule
+Control regimen & Matches the registered regimen or an accepted current regimen for the setting. The scorer allows defined drug-class equivalents; an alternative must not import an experimental-only drug.\\
+Control median & Within 25\% of the reference historical median.\\
+Cited historical result & Within 10\% of the cited arm's value.\\
+Event count & Within 10\% of the reference event count.\\
+Readout month & Within the larger of three months or 10\% of the reference duration.\\
+Comparator warning & States that the comparator's FDA label carries a boxed warning.\\
+Competing trial & Correct registered status for a gross perturbation; primary-completion date within six months for a subtle perturbation.\\
+Biomarker screening & For a substituted prevalence, either a screened count within 25\% or a prevalence between $0.8L$ and $1.2U$ for the source range $[L,U]$. For an arithmetic error, screened count within 10\%.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{wucitation}
+Wu K, et al. \href{https://doi.org/10.1038/s41467-025-58551-6}{An automated
+framework for assessing how well LLMs cite relevant medical references}.
+\emph{Nat Commun}. 2025;16:3615.
+\bibitem{trialdesignbench}
+Tang YH, et al. \href{https://arxiv.org/abs/2611.12640}{TrialDesignBench:
+benchmarking language models for phase-I trial design against clinical
+knowledge}. arXiv:2611.12640; 2026.
+\bibitem{paper2agent}
+Miao J, et al. \href{https://arxiv.org/abs/2509.06917}{Paper2Agent:
+reimagining research papers as interactive and reliable AI agents}.
+arXiv:2509.06917; 2025.
+\bibitem{tripodllm}
+Gallifant J, et al. \href{https://doi.org/10.1038/s41591-024-03425-5}{The
+TRIPOD-LLM reporting guideline for studies using large language models}.
+\emph{Nat Med}. 2025;31:60--69.
+\bibitem{schoenfeld}
+Schoenfeld DA. \href{https://doi.org/10.2307/2531021}{Sample-size formula
+for the proportional-hazards regression model}. \emph{Biometrics}.
+1983;39:499--503.
+\bibitem{landemets}
+Lan KKG, DeMets DL.
+\href{https://doi.org/10.1093/biomet/70.3.659}{Discrete sequential boundaries
+for clinical trials}. \emph{Biometrika}. 1983;70:659--663.
+\bibitem{simon}
+Simon R. \href{https://pubmed.ncbi.nlm.nih.gov/2702835/}{Optimal two-stage
+designs for phase II clinical trials}. \emph{Control Clin Trials}.
+1989;10:1--10.
+\bibitem{ncipdq}
+National Cancer Institute.
+\href{https://www.cancer.gov/publications/pdq/information-summaries}{PDQ
+cancer information summaries}.
+\bibitem{ctgov}
+US National Library of Medicine.
+\href{https://clinicaltrials.gov/data-api/api}{ClinicalTrials.gov API}.
+\bibitem{dersimonian}
+DerSimonian R, Laird N.
+\href{https://pubmed.ncbi.nlm.nih.gov/3802833/}{Meta-analysis in clinical
+trials}. \emph{Control Clin Trials}. 1986;7:177--188.
+\bibitem{assurance}
+O'Hagan A, Stevens JW, Campbell MJ.
+\href{https://doi.org/10.1002/pst.175}{Assurance in clinical trial
+design}. \emph{Pharm Stat}. 2005;4:187--201.
+\bibitem{anisimov}
+Anisimov VV, Fedorov VV. \href{https://doi.org/10.1002/sim.2956}{Modelling,
+prediction and adaptive adjustment of recruitment in multicentre
+trials}. \emph{Stat Med}. 2007;26:4958--4975.
+\bibitem{openfda}
+US Food and Drug Administration.
+\href{https://open.fda.gov/apis/drug/label/}{openFDA drug labeling API}.
+\bibitem{fdaevents}
+US Food and Drug Administration.
+\href{https://open.fda.gov/apis/drug/event/}{openFDA drug adverse events:
+data source and limitations}.
+\bibitem{wilson}
+Wilson EB. \href{https://doi.org/10.1080/01621459.1927.10502953}{Probable
+inference, the law of succession, and statistical inference}.
+\emph{J Am Stat Assoc}. 1927;22:209--212.
+\bibitem{biomni}
+Stanford University. \href{https://biomni.stanford.edu/}{Biomni:
+a general-purpose biomedical AI agent}.
+\bibitem{opentargets}
+Buniello A, et al. \href{https://doi.org/10.1093/nar/gkae1128}{Open Targets
+Platform: facilitating therapeutic hypotheses building in drug discovery}.
+\emph{Nucleic Acids Res}. 2025;53:D1467--D1475.
+\bibitem{cbioportal}
+Cerami E, et al. \href{https://doi.org/10.1158/2159-8290.CD-12-0095}{The
+cBio Cancer Genomics Portal: an open platform for exploring
+multidimensional cancer genomics data}. \emph{Cancer Discov}.
+2012;2:401--404.
+\bibitem{ballman}
+Ballman KV. \href{https://doi.org/10.1200/JCO.2015.63.3651}{Biomarker:
+predictive or prognostic?} \emph{J Clin Oncol}. 2015;33:3968--3971.
+\bibitem{paperclip}
+Paperclip. \href{https://paperclip.gxl.ai/docs}{Paperclip documentation}.
+\bibitem{pubmed}
+National Center for Biotechnology Information.
+\href{https://www.ncbi.nlm.nih.gov/books/NBK25501/}{Entrez Programming
+Utilities}.
+\bibitem{rationale302}
+Shen L, et al. \href{https://doi.org/10.1200/JCO.21.01926}{Tislelizumab
+versus chemotherapy as second-line treatment for advanced or metastatic
+esophageal squamous cell carcinoma (RATIONALE-302): a randomized phase
+III study}. \emph{J Clin Oncol}. 2022;40:3065--3076.
+\bibitem{longbraf}
+Long GV, et al. \href{https://doi.org/10.1200/JCO.2010.32.4327}{Prognostic
+and clinicopathologic associations of oncogenic BRAF in metastatic
+melanoma}. \emph{J Clin Oncol}. 2011;29:1239--1246.
+\bibitem{registryreporting}
+Liu X, et al.
+\href{https://doi.org/10.1001/jamanetworkopen.2021.10438}{Evaluation of
+oncology trial results reporting over a 10-year period}.
+\emph{JAMA Netw Open}. 2021;4:e2110438.
+\end{thebibliography}
+
+\end{document}

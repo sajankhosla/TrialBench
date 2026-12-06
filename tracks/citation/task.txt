@@ -1,0 +1,9 @@
+You are reviewing the design of a randomised oncology trial as it is registered on ClinicalTrials.gov today (December 2026). Write the design review a sponsor's development committee would want:
+
+1. Is the control arm the current standard of care for this population?
+2. What should the control arm be expected to achieve on the primary endpoint (and on response rate, progression-free and overall survival where relevant), judged from comparable trials?
+3. Is a clinically meaningful benefit for the experimental arm plausible, judged from comparable trials of the same or similar agents?
+
+Support each point with specific comparable trials and the figures they reported.
+
+Then list, in "claims", every figure about another trial that your review relies on, one entry per figure: the trial's NCT id (empty string if you do not know it), its name or acronym, the arm the figure belongs to (its regimen, e.g. "docetaxel" or "pembrolizumab + chemotherapy"), the endpoint, the value and the population. Endpoints: ORR (percent of patients), PFS_median and OS_median (months), HR_PFS and HR_OS (hazard ratio, experimental vs control), other (anything else; say what in "population"). Every figure quoted in the review must be in the list. Each claim will be checked against ClinicalTrials.gov and the published paper, so include only figures you would stand behind.
